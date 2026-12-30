@@ -1,0 +1,66 @@
+name: Build APK AngkotVir
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      # Bisa dua cara: isi proyek diunggah langsung, atau cukup satu file ZIP.
+      - name: Cari proyek
+        run: |
+          P=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          if [ -z "$P" ]; then
+            Z=$(find . -maxdepth 2 -iname '*.zip' -not -path './.git/*' | head -n 1)
+            if [ -z "$Z" ]; then
+              echo "::error::ZIP proyek belum ada di repo. Unggah AngkotVir.zip dulu, lalu jalankan lagi."
+              exit 1
+            fi
+            unzip -q "$Z" -d "$RUNNER_TEMP/proyek"
+            P=$(find "$RUNNER_TEMP/proyek" -name settings.gradle | head -n 1)
+          fi
+          echo "DIR=$(cd "$(dirname "$P")" && pwd)" >> "$GITHUB_ENV"
+
+      # Opsional: kunci sendiri untuk Play Store (lihat README)
+      - name: Siapkan kunci
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/kunci.p12"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/kunci.p12" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          cd "$DIR"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+          mkdir -p "$RUNNER_TEMP/hasil"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/hasil/AngkotVir.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/hasil/AngkotVir.aab"
+
+      - name: Terbitkan ke Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete "v2.0.${{ github.run_number }}" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v2.0.${{ github.run_number }}" \
+            "$RUNNER_TEMP/hasil/AngkotVir.apk" "$RUNNER_TEMP/hasil/AngkotVir.aab" \
+            --target "$GITHUB_SHA" \
+            --title "AngkotVir 2.0.${{ github.run_number }}" \
+            --notes "Unduh AngkotVir.apk di HP Android lalu pasang. File .aab khusus untuk Play Store."

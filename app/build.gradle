@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+def nomorBuild = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'id.angkotvir.game'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'id.angkotvir.game'
+        minSdk 21            // Android 5.0 ke atas
+        targetSdk 36
+        versionCode nomorBuild
+        versionName "2.0.${nomorBuild}"
+    }
+
+    signingConfigs {
+        release {
+            // Kunci tes bawaan supaya APK langsung bisa dipasang dan di-update.
+            // Untuk Play Store, pakai kunci sendiri lewat GitHub Secrets (lihat README).
+            storeFile = file(System.getenv('KEYSTORE_FILE') ?: 'kunci-tes.p12')
+            storeType = 'pkcs12'
+            storePassword = System.getenv('KEYSTORE_PASSWORD') ?: 'angkot123'
+            keyAlias = System.getenv('KEY_ALIAS') ?: 'angkot'
+            keyPassword = System.getenv('KEYSTORE_PASSWORD') ?: 'angkot123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    androidResources {
+        noCompress 'jpg', 'webp', 'woff'
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

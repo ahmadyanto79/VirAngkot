@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AngkotVir</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="load"><div class="ld"><b>AngkotVir</b><i id="ldt">Memanaskan mesin…</i><span class="road"><u id="ldb"></u></span></div></div>
+
+<div id="hud" hidden>
+  <div id="look"></div>
+  <section id="nav">
+    <div class="turn"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d=""/></svg><b id="tdist">0 m</b></div>
+    <div class="next"><small id="nlab">Halte berikutnya</small><b id="nname">–</b><span id="ninfo"></span></div>
+  </section>
+  <div id="toast" aria-live="polite"></div>
+  <div id="limit"><b id="lim">30</b></div>
+  <div id="info"><b id="jam">06:00 Pagi</b><span id="jln"></span></div>
+  <div id="tr"><canvas id="map" width="260" height="260"></canvas><div class="btns"><button id="bpause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button id="bcam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 2.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div></div>
+  <div id="dash">
+    <div class="spd"><b id="spd">0</b><small>km/jam</small></div>
+    <div class="cells"><div><small>Penumpang</small><b id="pax">0/9</b></div><div><small>Uang km</small><b id="cash">Rp0</b></div><div><small>Rating</small><b id="rate">5,0</b></div></div>
+  </div>
+  <div id="wheel"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="86" class="rim"/><circle r="86" class="grip"/><path class="sp" d="M-80-6h50q30-22 60 0h50v16h-46q-10 28-24 34v38h-20v-38q-14-6-24-34h-46z"/><circle r="22" class="hub"/><path class="mark" d="M-5-95h10v18H-5z"/></svg></div>
+  <div id="arrows"><button id="bl" aria-label="Belok kiri"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></button><button id="br" aria-label="Belok kanan"><svg viewBox="0 0 24 24"><path d="m8.5 4 8.5 8-8.5 8z"/></svg></button></div>
+  <div id="pedals"><button id="pb">Rem</button><button id="pg">Gas</button></div>
+  <button id="horn" aria-label="Klakson"><svg viewBox="0 0 24 24"><path d="M3 9.5v5h3.5L13 19V5L6.500 9.500zM15.500 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12" /></svg></button>
+  <button id="gear"><span data-g="1">D</span><span data-g="-1">R</span></button>
+</div>
+
+<div id="menu" class="scr" hidden>
+  <div class="panel">
+    <h1>AngkotVir</h1>
+    <p>Narik angkot keliling Jakarta. Penumpang tap kartu, kamu dibayar per kilometer. Jangan ngebut, pelan di polisi tidur.</p>
+    <div class="opt"><h2>Trayek</h2><div id="otr" class="cards"></div></div>
+    <div class="two"><div class="opt"><h2>Mulai dari</h2><div class="seg" data-k="tod"><button data-v="pagi">Pagi</button><button data-v="siang">Siang</button><button data-v="sore">Sore</button><button data-v="malam">Malam</button></div></div>
+    <div class="opt"><h2>Cuaca</h2><div class="seg" data-k="rain"><button data-v="0">Cerah</button><button data-v="1">Hujan</button></div></div></div>
+    <div class="two"><div class="opt"><h2>Kemudi</h2><div class="seg" data-k="ctl"><button data-v="setir">Setir</button><button data-v="tombol">Tombol</button></div></div>
+    <div class="opt"><h2>Grafis</h2><div class="seg" data-k="gfx"><button data-v="auto">Auto</button><button data-v="0">Rendah</button><button data-v="1">Sedang</button><button data-v="2">Tinggi</button></div></div></div>
+    <div class="go"><button id="start" class="pri">Mulai narik</button><span id="save"></span></div>
+  </div>
+  <canvas id="mcv"></canvas>
+</div>
+
+<div id="pause" class="scr mid" hidden><div class="box"><h2>Istirahat dulu</h2><div class="seg" data-k="snd"><button data-v="1">Suara nyala</button><button data-v="0">Suara mati</button></div><button id="resume" class="pri">Lanjut narik</button><button id="quit">Kembali ke menu</button></div></div>
+<div id="peta" class="scr" hidden><canvas id="pcv"></canvas><div class="bar"><b id="pnm"></b><button id="ptutup" class="pri">Tutup peta</button></div></div>
+<div id="result" class="scr mid" hidden><div class="box wide"><h2 id="rt">Setoran selesai</h2><div id="rs"></div><table id="rb"></table><div class="row"><button id="again" class="pri">Narik lagi</button><button id="home">Kembali ke menu</button></div></div></div>
+<script src="js/engine.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/peta.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
